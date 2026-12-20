@@ -154,7 +154,7 @@ class Svelte4Component {
 		};
 
 		this.#instance.$destroy = () => {
-			unmount(this.#instance);
+			void unmount(this.#instance);
 		};
 	}
 

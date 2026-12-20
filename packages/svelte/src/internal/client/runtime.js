@@ -70,7 +70,11 @@ import * as e from './errors.js';
 import * as w from './warnings.js';
 import { push_renderer, pop_renderer } from './custom-renderer/state.js';
 
-export let is_destroying_effect = false;
+let is_destroying_effect = false;
+
+export function get_is_destroying_effect() {
+	return is_destroying_effect;
+}
 
 /** The write version when the running teardown started — later writes happened in it, and aren't reverted */
 export let teardown_version = 0;

@@ -6,7 +6,7 @@ import {
 	active_reaction,
 	update_effect,
 	get,
-	is_destroying_effect,
+	get_is_destroying_effect,
 	remove_reactions,
 	set_active_reaction,
 	set_is_destroying_effect,
@@ -69,7 +69,7 @@ export function validate_effect(rune) {
 		e.effect_in_unowned_derived();
 	}
 
-	if (is_destroying_effect) {
+	if (get_is_destroying_effect()) {
 		e.effect_in_teardown(rune);
 	}
 }
@@ -468,7 +468,7 @@ export function execute_effect_teardown(effect) {
 		// Destroying the effect from its own teardown must not call it again.
 		effect.teardown = null;
 
-		const previously_destroying_effect = is_destroying_effect;
+		const previously_destroying_effect = get_is_destroying_effect();
 		const previous_teardown_version = teardown_version;
 		const previous_teardown_context = teardown_context;
 		const previous_reaction = active_reaction;

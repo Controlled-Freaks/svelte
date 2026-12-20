@@ -12,7 +12,7 @@ import {
 	is_dirty,
 	untracking,
 	push_reaction_value,
-	is_destroying_effect
+	get_is_destroying_effect
 } from '../runtime.js';
 import { equals, safe_equals } from './equality.js';
 import {
@@ -284,7 +284,7 @@ export function internal_set(source, value, updated_during_traversal = null) {
 				untracked_writes.push(source);
 			}
 		}
-	} else if (is_destroying_effect) {
+	} else if (get_is_destroying_effect()) {
 		// not a change, but the teardown no longer sees a reverted value
 		teardown_write(source);
 	}

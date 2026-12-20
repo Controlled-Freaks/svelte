@@ -7,7 +7,7 @@ import {
 	active_reaction,
 	set_update_version,
 	set_active_reaction,
-	is_destroying_effect,
+	get_is_destroying_effect,
 	teardown_version
 } from './runtime.js';
 import {
@@ -54,7 +54,7 @@ function batch_value(source) {
  */
 function observed_value(source) {
 	var entry =
-		is_destroying_effect && !is_eager && source.wv <= teardown_version
+		get_is_destroying_effect() && !is_eager && source.wv <= teardown_version
 			? teardown_context?.reverted_values.get(source)
 			: undefined;
 

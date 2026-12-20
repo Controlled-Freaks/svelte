@@ -73,7 +73,11 @@ import { push_renderer, pop_renderer } from './custom-renderer/state.js';
 export let is_destroying_effect = false;
 
 /** The write version when the running teardown started — later writes happened in it, and aren't reverted */
-export let teardown_version = 0;
+let teardown_version = 0;
+
+export function get_teardown_version() {
+	return teardown_version;
+}
 
 /**
  * @param {boolean} value

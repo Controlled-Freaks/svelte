@@ -10,7 +10,7 @@ import {
 	remove_reactions,
 	set_active_reaction,
 	set_is_destroying_effect,
-	teardown_version,
+	get_teardown_version,
 	untrack,
 	untracking,
 	set_active_effect,
@@ -469,7 +469,7 @@ export function execute_effect_teardown(effect) {
 		effect.teardown = null;
 
 		const previously_destroying_effect = is_destroying_effect;
-		const previous_teardown_version = teardown_version;
+		const previous_teardown_version = get_teardown_version();
 		const previous_teardown_context = teardown_context;
 		const previous_reaction = active_reaction;
 		set_is_destroying_effect(true);

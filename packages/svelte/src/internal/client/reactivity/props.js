@@ -183,7 +183,7 @@ const spread_props_handler = {
 		while (i--) {
 			let p = target.props[i];
 			if (is_function(p)) p = p();
-			if (typeof p === 'object' && p !== null && key in p) return p[key];
+			if (p != null && typeof p === 'object' && key in p) return p[key];
 		}
 	},
 	set(target, key, value) {

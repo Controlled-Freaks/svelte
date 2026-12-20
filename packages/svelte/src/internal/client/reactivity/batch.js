@@ -66,7 +66,9 @@ export let first_batch = null;
 let last_batch = null;
 
 /** @type {Batch | null} */
-export let current_batch = null;
+let current_batch = null;
+
+export { current_batch };
 
 /**
  * The batch currently being processed (see `#process`)

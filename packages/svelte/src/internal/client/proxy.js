@@ -346,14 +346,16 @@ export function proxy(value) {
 			var descriptor = get_descriptor(target, prop);
 			var has = s === undefined ? descriptor !== undefined : batch_value(s) !== UNINITIALIZED;
 
+			var blocked = false;
+
 			if (!has && descriptor === undefined && prop in target) {
 				// Only writable data properties can be shadowed by assignment
 				var inherited = get_descriptor(prototype, prop) ?? get_descriptor(object_prototype, prop);
-				if (!inherited?.writable || !is_extensible(target)) return true;
+				blocked = !inherited?.writable || !is_extensible(target);
 			}
 
 			// variable.length = value -> clear all signals with index >= value
-			if (is_proxied_array && prop === 'length') {
+			if (!blocked && is_proxied_array && prop === 'length') {
 				for (var i = value; i < batch_value(/** @type {Source<number>} */ (s)); i += 1) {
 					var other_s = sources.get(i + '');
 					if (other_s === undefined && i in target) {
@@ -373,13 +375,13 @@ export function proxy(value) {
 			// the heuristics of effects will be different vs if we had read the proxied
 			// object property before writing to that property.
 			if (s === undefined) {
-				if (!has || descriptor?.writable) {
+				if (!blocked && (!has || descriptor?.writable)) {
 					s = initial_source(prop, descriptor);
 					unchecked_set(s, proxy(value));
 
 					sources.set(prop, s);
 				}
-			} else {
+			} else if (!blocked) {
 				var p = with_parent(() => proxy(value));
 				unchecked_set(s, p);
 			}
@@ -389,7 +391,7 @@ export function proxy(value) {
 				descriptor.set.call(receiver, value);
 			}
 
-			if (!has) {
+			if (!has && !blocked) {
 				// If we have mutated an array directly, we might need to
 				// signal that length has also changed. Do it before updating metadata
 				// to ensure that iterating over the array as a result of a metadata update

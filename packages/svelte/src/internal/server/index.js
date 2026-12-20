@@ -416,7 +416,7 @@ export function bind_props(props_parent, props_now) {
  * @param {Renderer} renderer
  * @param {Promise<V>} promise
  * @param {null | (() => void)} pending_fn
- * @param {(value: V) => void} then_fn
+ * @param {null | ((value: V) => void)} then_fn
  * @returns {void}
  */
 function await_block(renderer, promise, pending_fn, then_fn) {

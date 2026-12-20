@@ -7,7 +7,7 @@ import { sanitize_location } from '../utils.js';
 /** @typedef {{ start?: number, end?: number }} NodeLike */
 
 /** @type {Warning[]} */
-export let warnings = [];
+export const warnings = [];
 
 /**
  * The filename relative to the rootDir (if specified).
@@ -158,7 +158,7 @@ export function reset(state) {
 	source_lines = undefined;
 	filename = (state.filename ?? UNKNOWN_FILENAME).replace(/\\/g, '/');
 	warning_filter = state.warning ?? (() => true);
-	warnings = [];
+	warnings.length = 0;
 }
 
 /**

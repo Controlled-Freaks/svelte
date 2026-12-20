@@ -21,7 +21,7 @@ export function transform_component(analysis, source, options) {
 		return {
 			js: /** @type {any} */ (null),
 			css: null,
-			warnings: state.warnings, // set afterwards
+			warnings: [...state.warnings], // set afterwards
 			metadata: {
 				runes: analysis.runes
 			},
@@ -53,7 +53,7 @@ export function transform_component(analysis, source, options) {
 	return {
 		js,
 		css,
-		warnings: state.warnings, // set afterwards. TODO apply preprocessor sourcemap
+		warnings: [...state.warnings], // set afterwards. TODO apply preprocessor sourcemap
 		metadata: {
 			runes: analysis.runes
 		},
@@ -72,7 +72,7 @@ export function transform_module(analysis, source, options) {
 		return {
 			js: /** @type {any} */ (null),
 			css: null,
-			warnings: state.warnings, // set afterwards
+			warnings: [...state.warnings], // set afterwards
 			metadata: {
 				runes: true
 			},
@@ -112,7 +112,7 @@ export function transform_module(analysis, source, options) {
 		metadata: {
 			runes: true
 		},
-		warnings: state.warnings, // set afterwards
+		warnings: [...state.warnings], // set afterwards
 		ast: /** @type {any} */ (null) // set afterwards
 	};
 }

@@ -328,11 +328,14 @@ it('flushes initial and subsequent state effects inside a standalone root', () =
 
 it('keeps flushing inside render effects available in synchronous mode', () => {
 	disable_async_mode_flag();
+	let runs = 0;
 	root(() => {
 		render_effect(() => {
+			runs += 1;
 			check_flush(false);
 		});
 	});
+	assert.equal(runs, 1);
 });
 
 it('restores the active effect after a branch throws', () => {

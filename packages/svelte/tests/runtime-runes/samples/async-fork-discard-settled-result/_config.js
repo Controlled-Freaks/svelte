@@ -1,5 +1,5 @@
 import { tick } from 'svelte';
-import { first_batch } from '../../../../src/internal/client/reactivity/batch.js';
+import { get_first_batch } from '../../../../src/internal/client/reactivity/batch.js';
 import { test } from '../../test';
 
 // A fork's first result settles (and may start its dependent second request) before
@@ -15,7 +15,7 @@ export default test({
 			fork.click();
 			await tick();
 			// Keep the owner to verify cleanup: stale private captures need not change the DOM.
-			const batch = first_batch;
+			const batch = get_first_batch();
 			assert.equal(batch?.is_fork, true);
 			real.click();
 			await tick();

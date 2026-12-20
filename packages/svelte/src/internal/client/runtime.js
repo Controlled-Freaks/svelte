@@ -51,7 +51,7 @@ import {
 	Batch,
 	batch_values,
 	current_batch,
-	first_batch,
+	get_first_batch,
 	flushSync,
 	is_eager,
 	next_mark_version,
@@ -546,7 +546,7 @@ function abort_signal(controller) {
 export function abort_record(reaction, record, rerun = false) {
 	if (!abort_signals_used || !record?.ac) return;
 
-	for (var b = first_batch; b !== null; b = b.next) {
+	for (var b = get_first_batch(); b !== null; b = b.next) {
 		if (
 			b.records?.get(reaction) === record &&
 			!(rerun && (b === view_batch || supersedes(current_batch, b)))
@@ -585,7 +585,7 @@ function abort_replaced(reaction, flags) {
 		abort_signal(reaction.ac);
 	}
 
-	for (var b = first_batch; b !== null; b = b.next) {
+	for (var b = get_first_batch(); b !== null; b = b.next) {
 		if (supersedes(batch, b)) abort_record(reaction, b.records?.get(reaction), true);
 	}
 }
@@ -640,7 +640,7 @@ export function abort_all(reaction) {
 	abort_signal(reaction.ac);
 	reaction.ac = null;
 
-	for (var b = first_batch; b !== null; b = b.next) {
+	for (var b = get_first_batch(); b !== null; b = b.next) {
 		var record = b.records?.get(reaction);
 
 		if (record?.ac) {
@@ -858,12 +858,7 @@ function update_dependencies(reaction, flags, value, error) {
 
 	// A run of a derived in the real world is its new global state. Other batches may still see the current one
 	// (in a view, whether a derived's run is a global one is decided by `update_record`)
-	if (
-		(flags & DERIVED) !== 0 &&
-		batch_values === null &&
-		first_batch !== null &&
-		first_batch.next !== null
-	) {
+	if ((flags & DERIVED) !== 0 && batch_values === null && get_first_batch()?.next != null) {
 		keep_global_run(/** @type {Derived} */ (reaction), flags);
 	}
 
@@ -1019,7 +1014,7 @@ function update_record(reaction, flags, length, value, error) {
 		// only those that this run or a record that a batch holds read remain
 		var added = new Set(read);
 		if (keep) {
-			for (var b = first_batch; b !== null; b = b.next) {
+			for (var b = get_first_batch(); b !== null; b = b.next) {
 				for (dep of b.records?.get(reaction)?.deps ?? []) added.add(dep);
 			}
 		}
@@ -1109,7 +1104,7 @@ function keep_global_run(derived, flags) {
 	// derived runs again if the run was in the real world, see `abort_replaced`)
 	var live = ac !== null && current_batch !== null && current_batch.is_fork && !ac.signal.aborted;
 
-	for (var batch = first_batch; batch !== null; batch = batch.next) {
+	for (var batch = get_first_batch(); batch !== null; batch = batch.next) {
 		if (batch !== view_batch && !batch.records?.has(derived)) {
 			// otherwise, the run's signal was aborted when the derived ran again, or is about to be (see `set_global_signal`).
 			// (A separate `if`, so that bundlers can remove it when `ac` is always `null`, see `abort_signals_used`)
@@ -1187,7 +1182,7 @@ export function promote_record(reaction, record) {
 
 /** @param {Reaction} reaction */
 function has_batch_record(reaction) {
-	for (var batch = first_batch; batch !== null; batch = batch.next) {
+	for (var batch = get_first_batch(); batch !== null; batch = batch.next) {
 		if (batch.records?.has(reaction)) return true;
 	}
 
@@ -1286,7 +1281,7 @@ function remove_reaction(signal, dependency) {
 			// in the real world, and in every batch's view (which would otherwise reuse its record of the derived)
 			set_signal_status(derived, DIRTY);
 			derived.dv = null;
-			for (var b = first_batch; b !== null; b = b.next) b.records?.delete(derived);
+			for (var b = get_first_batch(); b !== null; b = b.next) b.records?.delete(derived);
 			view_cache?.delete(derived);
 		}
 

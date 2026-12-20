@@ -60,7 +60,12 @@ import { is_runes } from '../context.js';
 import { current_runner, merge_target } from './async.js';
 
 /** @type {Batch | null} */
-export let first_batch = null;
+let first_batch = null;
+
+/** @returns {Batch | null} */
+export function get_first_batch() {
+	return first_batch;
+}
 
 /** @type {Batch | null} */
 let last_batch = null;

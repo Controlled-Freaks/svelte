@@ -14,8 +14,10 @@ import { get_next_sibling, get_node_value, node_type, remove_node } from './oper
 /**
  * Use this variable to guard everything related to hydration code so it can be treeshaken out
  * if the user doesn't use the `hydrate` method and these code paths are therefore not needed.
+ *
+ * This must be a mutable `let`: importers rely on the ES module live binding, which is updated via `set_hydrating`.
  */
-export let hydrating = false;
+export let hydrating = false; // NOSONAR javascript:S6861 - live binding is intentional
 
 /** @param {boolean} value */
 export function set_hydrating(value) {

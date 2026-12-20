@@ -212,11 +212,10 @@ export function tag_proxy(value, label) {
 		update_path = value?.[PROXY_PATH_SYMBOL];
 	} catch {
 		// Opaque values such as revoked Proxies cannot be labelled.
-		return value;
+		return;
 	}
 
 	update_path?.call(value, label);
-	return value;
 }
 
 /**

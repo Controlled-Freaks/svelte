@@ -17,7 +17,7 @@ import { DEV } from 'esm-env';
  * @returns {(t: number) => T}
  */
 function get_interpolator(a, b) {
-	if (a === b || Number.isNaN(a)) return () => a;
+	if (a === b || (typeof a === 'number' && Number.isNaN(a))) return () => a;
 	if (a == null) return () => b;
 
 	const type = typeof a;

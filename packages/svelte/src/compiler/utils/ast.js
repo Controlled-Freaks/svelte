@@ -310,15 +310,24 @@ export function extract_paths_in_order(param, initial, scope) {
  * @param {ESTree.Expression} expression
  * @param {ESTree.Expression} update_expression
  * @param {boolean} has_default_value
+ * @param {boolean} [is_rest]
  * @returns {DestructuredAssignment[]}
  */
-function _extract_paths(paths, insert, param, expression, update_expression, has_default_value) {
+function _extract_paths(
+	paths,
+	insert,
+	param,
+	expression,
+	update_expression,
+	has_default_value,
+	is_rest = false
+) {
 	switch (param.type) {
 		case 'Identifier':
 		case 'MemberExpression':
 			paths.push({
 				node: param,
-				is_rest: false,
+				is_rest: is_rest && param.type === 'Identifier',
 				has_default_value,
 				expression,
 				update_expression
@@ -326,114 +335,12 @@ function _extract_paths(paths, insert, param, expression, update_expression, has
 			break;
 
 		case 'ObjectPattern':
-			for (const prop of param.properties) {
-				if (prop.type === 'RestElement') {
-					/** @type {ESTree.Expression[]} */
-					const props = [];
-
-					for (const p of param.properties) {
-						if (p.type === 'Property') {
-							if (p.key.type === 'Identifier' && !p.computed) {
-								props.push(b.literal(p.key.name));
-							} else if (p.key.type === 'Literal') {
-								props.push(b.literal(String(p.key.value)));
-							} else {
-								props.push(b.call('String', p.key));
-							}
-						}
-					}
-
-					const rest_expression = b.call('$.exclude_from_object', expression, b.array(props));
-
-					if (prop.argument.type === 'Identifier') {
-						paths.push({
-							node: prop.argument,
-							is_rest: true,
-							has_default_value,
-							expression: rest_expression,
-							update_expression: rest_expression
-						});
-					} else {
-						_extract_paths(
-							paths,
-							insert,
-							prop.argument,
-							rest_expression,
-							rest_expression,
-							has_default_value
-						);
-					}
-				} else {
-					const object_expression = b.member(
-						expression,
-						prop.key,
-						prop.computed || prop.key.type !== 'Identifier'
-					);
-
-					_extract_paths(
-						paths,
-						insert,
-						prop.value,
-						object_expression,
-						object_expression,
-						has_default_value
-					);
-				}
-			}
-
+			extract_object_pattern(paths, insert, param, expression, has_default_value);
 			break;
 
-		case 'ArrayPattern': {
-			// we create an intermediate declaration to convert iterables to arrays if necessary.
-			const value = b.call(
-				'$.to_array',
-				expression,
-				param.elements.at(-1)?.type === 'RestElement' ? undefined : b.literal(param.elements.length)
-			);
-
-			const id = insert('array', value);
-
-			for (let i = 0; i < param.elements.length; i += 1) {
-				const element = param.elements[i];
-				if (element) {
-					if (element.type === 'RestElement') {
-						const rest_expression = b.call(b.member(id, 'slice'), b.literal(i));
-
-						if (element.argument.type === 'Identifier') {
-							paths.push({
-								node: element.argument,
-								is_rest: true,
-								has_default_value,
-								expression: rest_expression,
-								update_expression: rest_expression
-							});
-						} else {
-							_extract_paths(
-								paths,
-								insert,
-								element.argument,
-								rest_expression,
-								rest_expression,
-								has_default_value
-							);
-						}
-					} else {
-						const array_expression = b.member(id, b.literal(i), true);
-
-						_extract_paths(
-							paths,
-							insert,
-							element,
-							array_expression,
-							array_expression,
-							has_default_value
-						);
-					}
-				}
-			}
-
+		case 'ArrayPattern':
+			extract_array_pattern(paths, insert, param, expression, has_default_value);
 			break;
-		}
 
 		case 'AssignmentPattern': {
 			const fallback_expression = build_fallback(expression, param.right);
@@ -459,6 +366,93 @@ function _extract_paths(paths, insert, param, expression, update_expression, has
 	}
 
 	return paths;
+}
+
+/**
+ * @param {DestructuredAssignment[]} paths
+ * @param {(kind: 'array' | 'object', value: ESTree.Expression) => ESTree.Expression} insert
+ * @param {ESTree.ObjectPattern} param
+ * @param {ESTree.Expression} expression
+ * @param {boolean} has_default_value
+ */
+function extract_object_pattern(paths, insert, param, expression, has_default_value) {
+	for (const prop of param.properties) {
+		const is_rest = prop.type === 'RestElement';
+		const object_expression = is_rest
+			? b.call('$.exclude_from_object', expression, b.array(get_excluded_keys(param)))
+			: b.member(expression, prop.key, prop.computed || prop.key.type !== 'Identifier');
+		const target = is_rest ? prop.argument : prop.value;
+
+		_extract_paths(
+			paths,
+			insert,
+			target,
+			object_expression,
+			object_expression,
+			has_default_value,
+			is_rest
+		);
+	}
+}
+
+/**
+ * @param {ESTree.ObjectPattern} param
+ * @returns {ESTree.Expression[]}
+ */
+function get_excluded_keys(param) {
+	/** @type {ESTree.Expression[]} */
+	const props = [];
+
+	for (const p of param.properties) {
+		if (p.type !== 'Property') continue;
+
+		if (p.key.type === 'Identifier' && !p.computed) {
+			props.push(b.literal(p.key.name));
+		} else if (p.key.type === 'Literal') {
+			props.push(b.literal(String(p.key.value)));
+		} else {
+			props.push(b.call('String', p.key));
+		}
+	}
+
+	return props;
+}
+
+/**
+ * @param {DestructuredAssignment[]} paths
+ * @param {(kind: 'array' | 'object', value: ESTree.Expression) => ESTree.Expression} insert
+ * @param {ESTree.ArrayPattern} param
+ * @param {ESTree.Expression} expression
+ * @param {boolean} has_default_value
+ */
+function extract_array_pattern(paths, insert, param, expression, has_default_value) {
+	// we create an intermediate declaration to convert iterables to arrays if necessary.
+	const has_rest = param.elements.at(-1)?.type === 'RestElement';
+	const id = insert(
+		'array',
+		b.call('$.to_array', expression, has_rest ? undefined : b.literal(param.elements.length))
+	);
+
+	for (let i = 0; i < param.elements.length; i += 1) {
+		const element = param.elements[i];
+		if (!element) continue;
+
+		const is_rest = element.type === 'RestElement';
+		const array_expression = is_rest
+			? b.call(b.member(id, 'slice'), b.literal(i))
+			: b.member(id, b.literal(i), true);
+		const target = is_rest ? element.argument : element;
+
+		_extract_paths(
+			paths,
+			insert,
+			target,
+			array_expression,
+			array_expression,
+			has_default_value,
+			is_rest
+		);
+	}
 }
 
 /**

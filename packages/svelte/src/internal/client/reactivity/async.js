@@ -65,22 +65,24 @@ export function flatten(blockers, sync, async, fn) {
 		var decrement_pending = increment_pending();
 		var p = pending.length === 1 ? pending[0].promise : Promise.all(pending.map((b) => b.promise));
 
-		p.then(() => {
-			if ((parent.f & DESTROYED) !== 0) {
-				return;
-			}
+		void p
+			.then(() => {
+				if ((parent.f & DESTROYED) !== 0) {
+					return;
+				}
 
-			// Keep the caller's context, but use the script's batch to read its first values.
-			restore(pending[0].run.get_batch());
+				// Keep the caller's context, but use the script's batch to read its first values.
+				restore(pending[0].run.get_batch());
 
-			try {
-				run();
-			} catch (error) {
-				invoke_error_boundary(error, parent);
-			}
+				try {
+					run();
+				} catch (error) {
+					invoke_error_boundary(error, parent);
+				}
 
-			unset_context();
-		}).finally(decrement_pending);
+				unset_context();
+			})
+			.finally(decrement_pending);
 	} else {
 		run();
 	}

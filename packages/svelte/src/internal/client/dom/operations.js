@@ -23,7 +23,7 @@ import * as e from '../errors.js';
 
 // export these for reference in the compiled code, making global name deduplication unnecessary
 /** @type {Window} */
-export var $window;
+export const $window = typeof window === 'undefined' ? /** @type {any} */ (undefined) : window;
 
 /** @type {Document} */
 export var $document;
@@ -37,16 +37,18 @@ var first_child_getter = e.invalid_bundler_config;
 /** @type {() => Node | null} */
 var next_sibling_getter = e.invalid_bundler_config;
 
+var initialized = false;
+
 /**
  * Initialize these lazily to avoid issues when using the runtime in a server context
  * where these globals are not available while avoiding a separate server entry point
  */
 export function init_operations() {
-	if ($window !== undefined) {
+	if (initialized) {
 		return;
 	}
 
-	$window = window;
+	initialized = true;
 	$document = document;
 
 	var element_prototype = Element.prototype;

@@ -91,6 +91,27 @@ describe('motion', () => {
 			raf.tick(1);
 			assert.equal(get(boolean), true);
 		});
+
+		it('keeps NaN instead of interpolating away from it', () => {
+			raf.reset();
+			const value = tweened(NaN as unknown as string);
+
+			value.set('a', { duration: 100 });
+
+			raf.tick(50);
+			assert.isNaN(get(value) as unknown as number);
+		});
+
+		it('keeps the same reference when the value is unchanged', () => {
+			raf.reset();
+			const obj = { x: 1 };
+			const value = tweened(obj);
+
+			value.set(obj, { duration: 100 });
+
+			raf.tick(50);
+			assert.strictEqual(get(value), obj);
+		});
 	});
 
 	describe('Tween', () => {

@@ -222,7 +222,7 @@ export class Tween {
 		const tween = new Tween(fn(), options);
 
 		render_effect(() => {
-			tween.set(fn());
+			void tween.set(fn());
 		});
 
 		return tween;

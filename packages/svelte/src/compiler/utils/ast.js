@@ -304,6 +304,30 @@ export function extract_paths_in_order(param, initial, scope) {
 }
 
 /**
+ * Builds the list of keys that a rest element must exclude from the source object
+ * @param {ESTree.ObjectPattern} pattern
+ * @returns {ESTree.Expression[]}
+ */
+function get_excluded_keys(pattern) {
+	/** @type {ESTree.Expression[]} */
+	const props = [];
+
+	for (const p of pattern.properties) {
+		if (p.type !== 'Property') continue;
+
+		if (p.key.type === 'Identifier' && !p.computed) {
+			props.push(b.literal(p.key.name));
+		} else if (p.key.type === 'Literal') {
+			props.push(b.literal(String(p.key.value)));
+		} else {
+			props.push(b.call('String', p.key));
+		}
+	}
+
+	return props;
+}
+
+/**
  * @param {DestructuredAssignment[]} paths
  * @param {(kind: 'array' | 'object', value: ESTree.Expression) => ESTree.Expression} insert
  * @param {ESTree.Node} param
@@ -328,22 +352,11 @@ function _extract_paths(paths, insert, param, expression, update_expression, has
 		case 'ObjectPattern':
 			for (const prop of param.properties) {
 				if (prop.type === 'RestElement') {
-					/** @type {ESTree.Expression[]} */
-					const props = [];
-
-					for (const p of param.properties) {
-						if (p.type === 'Property') {
-							if (p.key.type === 'Identifier' && !p.computed) {
-								props.push(b.literal(p.key.name));
-							} else if (p.key.type === 'Literal') {
-								props.push(b.literal(String(p.key.value)));
-							} else {
-								props.push(b.call('String', p.key));
-							}
-						}
-					}
-
-					const rest_expression = b.call('$.exclude_from_object', expression, b.array(props));
+					const rest_expression = b.call(
+						'$.exclude_from_object',
+						expression,
+						b.array(get_excluded_keys(param))
+					);
 
 					if (prop.argument.type === 'Identifier') {
 						paths.push({

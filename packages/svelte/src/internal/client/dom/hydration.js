@@ -38,7 +38,10 @@ export function set_hydrating_data(value) {
  * time we leave the block it is the closing comment, which serves as the block's anchor.
  * @type {TemplateNode}
  */
-export let hydrate_node;
+let hydrate_node;
+
+// exported as a live binding, since importers need to observe reassignments
+export { hydrate_node };
 
 /** @param {TemplateNode | null} node */
 export function set_hydrate_node(node) {

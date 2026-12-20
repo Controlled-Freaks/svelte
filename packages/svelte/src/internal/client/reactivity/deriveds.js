@@ -48,7 +48,7 @@ import { async_mode_flag, tracing_mode_flag } from '../../flags/index.js';
 import { component_context } from '../context.js';
 import { UNINITIALIZED } from '../../../constants.js';
 import { batch_values, current_batch, view_batch, view_cache } from './batch.js';
-import { current_runner, increment_pending, merge_target, unset_context } from './async.js';
+import { get_current_runner, increment_pending, merge_target, unset_context } from './async.js';
 import { deferred, includes, noop } from '../../shared/utils.js';
 import { update_derived_status } from './status.js';
 import { stringify_derived } from '../dev/debug.js';
@@ -129,7 +129,7 @@ export function async_expression(fn, label, location, onready) {
 
 	// `run` continues in the creating batch's view; other batches' results wait until then.
 	// A superseded or obsolete run lets another batch supply the first value.
-	var runner = current_runner;
+	var runner = get_current_runner();
 
 	/**
 	 * The batch whose run delivers the first value (`null`: whichever comes first)
@@ -337,11 +337,11 @@ export function async_expression(fn, label, location, onready) {
  */
 /*#__NO_SIDE_EFFECTS__*/
 export function async_derived(fn, label, location) {
-	if (!current_runner) {
+	const runner = get_current_runner();
+
+	if (!runner) {
 		e.async_derived_orphan();
 	}
-
-	const runner = current_runner;
 	const batch = /** @type {Batch} */ (current_batch);
 
 	return new Promise((fulfil, reject) => {

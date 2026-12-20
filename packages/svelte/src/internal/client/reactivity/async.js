@@ -351,7 +351,11 @@ export function unset_context(deactivate_batch = true) {
  * to run after the script resumes, and `signals` lists the expressions in creation order.
  * @type {Runner | null}
  */
-export let current_runner = null;
+let current_runner = null;
+
+export function get_current_runner() {
+	return current_runner;
+}
 
 class Runner {
 	/** @type {ReturnType<typeof capture>} */

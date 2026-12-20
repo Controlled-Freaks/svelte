@@ -68,7 +68,10 @@ export let first_batch = null;
 let last_batch = null;
 
 /** @type {Batch | null} */
-export let current_batch = null;
+let current_batch = null;
+
+// exported as a live binding; importers read it but only this module reassigns it
+export { current_batch };
 
 /**
  * The batch currently being processed (see `#process`)

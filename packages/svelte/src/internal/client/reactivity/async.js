@@ -409,7 +409,7 @@ class Runner {
 		var active = /** @type {Effect} */ (active_effect);
 
 		var promise = Promise.resolve(this.#invoke(thunks[0]));
-		var blockers = [new Blocker(this, promise)];
+		var blockers = [Blocker.create(this, promise)];
 
 		for (const fn of thunks.slice(1)) {
 			promise = promise.then(() => {
@@ -429,7 +429,7 @@ class Runner {
 				}
 			});
 
-			blockers.push(new Blocker(this, promise));
+			blockers.push(Blocker.create(this, promise));
 		}
 
 		promise = promise
@@ -502,20 +502,35 @@ export class Blocker {
 	settled = false;
 	failed = false;
 
+	/** @type {Promise<any>} */
+	promise;
+
 	/**
 	 * @param {Runner} run
 	 * @param {Promise<any>} promise
 	 */
 	constructor(run, promise) {
 		this.run = run;
-		this.promise = promise
+		this.promise = promise;
+	}
+
+	/**
+	 * @param {Runner} run
+	 * @param {Promise<any>} promise
+	 */
+	static create(run, promise) {
+		var blocker = new Blocker(run, promise);
+
+		blocker.promise = promise
 			.catch(() => {
-				this.failed = true;
+				blocker.failed = true;
 			})
 			.finally(() => {
-				this.settled = true;
+				blocker.settled = true;
 				unset_context();
 			});
+
+		return blocker;
 	}
 }
 

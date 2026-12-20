@@ -13,8 +13,8 @@ import { active_reaction, run_of, untrack, version_of } from '../runtime.js';
  * }} TraceEntry
  */
 
-/** @type {{ reaction: Reaction | null, entries: Map<Value, TraceEntry> } | null} */
-export let tracing_expressions = null;
+/** @type {{ current: { reaction: Reaction | null, entries: Map<Value, TraceEntry> } | null }} */
+export const tracing_expressions = { current: null };
 
 /**
  * The value of `signal`, with its version, as the active view of the world sees it (see `get`): for a
@@ -142,10 +142,11 @@ function get_type(signal) {
  * @param {() => T} fn
  */
 export function trace(label, fn) {
-	var previously_tracing_expressions = tracing_expressions;
+	var previously_tracing_expressions = tracing_expressions.current;
 
 	try {
-		tracing_expressions = { entries: new Map(), reaction: active_reaction };
+		var current = { entries: new Map(), reaction: active_reaction };
+		tracing_expressions.current = current;
 
 		var start = performance.now();
 		var value = fn();
@@ -156,14 +157,14 @@ export function trace(label, fn) {
 		if (!effect_tracking()) {
 			// eslint-disable-next-line no-console
 			console.log(`${prefix} %cran outside of an effect (${time}ms)`, 'color: grey');
-		} else if (tracing_expressions.entries.size === 0) {
+		} else if (current.entries.size === 0) {
 			// eslint-disable-next-line no-console
 			console.log(`${prefix} %cno reactive dependencies (${time}ms)`, 'color: grey');
 		} else {
 			// eslint-disable-next-line no-console
 			console.group(`${prefix} %c(${time}ms)`, 'color: grey');
 
-			var entries = tracing_expressions.entries;
+			var entries = current.entries;
 			var reaction = /** @type {Reaction} */ (active_reaction);
 			var run = run_in_view(reaction);
 			var since = run.wv ?? reaction.wv;
@@ -174,7 +175,7 @@ export function trace(label, fn) {
 				}
 			});
 
-			tracing_expressions = null;
+			tracing_expressions.current = null;
 
 			// eslint-disable-next-line no-console
 			console.groupEnd();
@@ -182,7 +183,7 @@ export function trace(label, fn) {
 
 		return value;
 	} finally {
-		tracing_expressions = previously_tracing_expressions;
+		tracing_expressions.current = previously_tracing_expressions;
 	}
 }
 

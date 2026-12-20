@@ -1490,9 +1490,9 @@ export function get(signal) {
 		if (
 			tracing_mode_flag &&
 			!untracking &&
-			tracing_expressions !== null &&
+			tracing_expressions.current !== null &&
 			active_reaction !== null &&
-			tracing_expressions.reaction === active_reaction
+			tracing_expressions.current.reaction === active_reaction
 		) {
 			// Used when mapping state between special blocks like `each`
 			if (signal.trace) {
@@ -1501,11 +1501,11 @@ export function get(signal) {
 				trace = get_error('traced at');
 
 				if (trace) {
-					var entry = tracing_expressions.entries.get(signal);
+					var entry = tracing_expressions.current.entries.get(signal);
 
 					if (entry === undefined) {
 						entry = { traces: [] };
-						tracing_expressions.entries.set(signal, entry);
+						tracing_expressions.current.entries.set(signal, entry);
 					}
 
 					var last = entry.traces[entry.traces.length - 1];

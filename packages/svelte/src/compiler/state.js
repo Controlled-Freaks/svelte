@@ -24,7 +24,9 @@ export const UNKNOWN_FILENAME = '(unknown)';
 /**
  * The name of the component that is used in the `export default function ...` statement.
  */
-export let component_name = '<unknown>';
+let component_name = '<unknown>';
+
+export { component_name };
 
 /**
  * The original source code

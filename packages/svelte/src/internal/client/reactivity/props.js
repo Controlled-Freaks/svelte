@@ -136,10 +136,13 @@ const legacy_rest_props_handler = {
 	},
 	deleteProperty(target, key) {
 		// Svelte 4 allowed for deletions on $$restProps
-		if (target.exclude.includes(key)) return true;
-		target.exclude.push(key);
-		update(target.version);
-		return true;
+		if (!target.exclude.includes(key)) {
+			target.exclude.push(key);
+			update(target.version);
+		}
+
+		// the key is excluded at this point, so the deletion always succeeds
+		return target.exclude.includes(key);
 	},
 	has(target, key) {
 		if (target.exclude.includes(key)) return false;

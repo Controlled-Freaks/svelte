@@ -453,7 +453,7 @@ class Runner {
 	}
 
 	#continue() {
-		for (const fn of this.continued.splice(0)) fn();
+		for (const fn of this.continued.splice(0)) void fn();
 	}
 
 	/**

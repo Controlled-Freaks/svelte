@@ -32,7 +32,7 @@ import {
 	get,
 	increment_write_version,
 	invalidate_derived_checks,
-	is_destroying_effect,
+	get_is_destroying_effect,
 	is_dirty,
 	is_outdated,
 	promote_record,
@@ -1164,7 +1164,7 @@ export class Batch {
 			if (previous !== undefined) this.previous.set(source, previous);
 		}
 
-		if (is_destroying_effect) {
+		if (get_is_destroying_effect()) {
 			teardown_write(source);
 		} else if (previous !== undefined) {
 			teardown_context?.reverted_values.set(source, previous);
@@ -1779,7 +1779,7 @@ function is_flush_blocked() {
 		collected_effects !== null ||
 		current_runner !== null ||
 		current_batch?.is_fork ||
-		is_destroying_effect
+		get_is_destroying_effect()
 	);
 }
 

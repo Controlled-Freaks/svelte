@@ -20,7 +20,7 @@ import {
 	update_reaction,
 	set_active_effect,
 	push_reaction_value,
-	is_destroying_effect,
+	get_is_destroying_effect,
 	update_effect,
 	remove_reactions,
 	skipped_deps,
@@ -444,7 +444,7 @@ export function execute_derived(derived) {
 	var parent = derived.parent;
 
 	if (
-		!is_destroying_effect &&
+		!get_is_destroying_effect() &&
 		parent !== null &&
 		derived.v !== UNINITIALIZED && // if it was never evaluated before, it's guaranteed to fail downstream, so we try to execute instead
 		(parent.f & (DESTROYED | INERT)) !== 0

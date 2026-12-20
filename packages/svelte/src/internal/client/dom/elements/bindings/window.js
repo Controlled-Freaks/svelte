@@ -77,7 +77,10 @@ export function listen_to_window_focus(events, get, set, init = true) {
 
 	function update() {
 		var focused = get();
-		if (focused !== value) set((value = focused));
+		if (focused !== value) {
+			value = focused;
+			set(value);
+		}
 	}
 
 	listen(

@@ -14,7 +14,9 @@ export let warnings = [];
  * This should not be used in the compiler output except in dev mode
  * @type {string}
  */
-export let filename;
+let filename;
+
+export { filename };
 
 /**
  * This is the fallback used when no filename is specified.

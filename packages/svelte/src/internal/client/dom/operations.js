@@ -25,8 +25,10 @@ import * as e from '../errors.js';
 /** @type {Window} */
 export var $window;
 
+// resolved at module evaluation (safe on the server, where `document` doesn't exist)
 /** @type {Document} */
-export var $document;
+export const $document =
+	typeof document === 'undefined' ? /** @type {any} */ (undefined) : document;
 
 /** @type {boolean} */
 export var is_firefox;
@@ -47,7 +49,6 @@ export function init_operations() {
 	}
 
 	$window = window;
-	$document = document;
 
 	var element_prototype = Element.prototype;
 	var node_prototype = Node.prototype;

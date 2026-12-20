@@ -102,7 +102,7 @@ export function is_focused(element) {
 	return (
 		/** @type {() => boolean} */ (is_connected).call(element) &&
 		/** @type {Document | ShadowRoot} */ (Node.prototype.getRootNode.call(element))
-			.activeElement === element
+			.activeElement === /** @type {Node} */ (element)
 	);
 }
 

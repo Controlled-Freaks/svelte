@@ -48,7 +48,7 @@ export function add_form_reset_listener() {
 
 				// Needs to happen one tick later or else the dom properties of the form
 				// elements have not updated to their reset values yet
-				Promise.resolve().then(function callback() {
+				void Promise.resolve().then(function callback() {
 					// Native events can run microtasks between listeners, before a later
 					// listener cancels the reset. Wait until dispatch has finished.
 					if (evt.eventPhase !== Event.NONE) {

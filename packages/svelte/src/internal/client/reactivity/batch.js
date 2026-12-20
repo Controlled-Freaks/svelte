@@ -57,7 +57,7 @@ import { set_signal_status, update_derived_status } from './status.js';
 import { invariant } from '../../shared/dev.js';
 import { OBSOLETE } from './deriveds.js';
 import { is_runes } from '../context.js';
-import { current_runner, merge_target } from './async.js';
+import { get_current_runner, merge_target } from './async.js';
 
 /** @type {Batch | null} */
 export let first_batch = null;
@@ -1832,7 +1832,7 @@ function is_flush_blocked() {
 	return (
 		reaction !== null ||
 		collected_effects !== null ||
-		current_runner !== null ||
+		get_current_runner() !== null ||
 		current_batch?.is_fork ||
 		is_destroying_effect
 	);

@@ -1794,7 +1794,7 @@ export function deep_read(value, visited = new Set()) {
 		// When working with a possible SvelteDate, this
 		// will ensure we capture changes to it.
 		if (value instanceof Date) {
-			value.getTime();
+			void value.getTime();
 		}
 		for (let key in value) {
 			try {

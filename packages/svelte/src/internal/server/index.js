@@ -509,7 +509,8 @@ export function derived(fn) {
  * @returns {(new_value?: T) => (T | undefined)}
  */
 function writable_derived(get_value) {
-	let updated_value = /** @type {T | undefined} */ (UNINITIALIZED);
+	/** @type {T | undefined | typeof UNINITIALIZED} */
+	let updated_value = UNINITIALIZED;
 
 	return function (new_value) {
 		if (arguments.length > 0) {

@@ -51,7 +51,7 @@ export function BindDirective(node, context) {
 						);
 					})
 					.map(([property_name]) => property_name)
-					.sort();
+					.sort((a, b) => a.localeCompare(b));
 
 				e.bind_invalid_name(
 					node,

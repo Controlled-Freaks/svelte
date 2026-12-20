@@ -15,7 +15,7 @@ import { is_whitespace } from './utils/whitespace.js';
 import { has_lf_line_breaks_only } from './acorn.js';
 
 const regex_lang_attribute =
-	/<!--[^]*?-->|<script\s+(?:[^>]*|(?:[^=>'"/]+=(?:"[^"]*"|'[^']*'|[^>\s]+)\s+)*)lang=(["'])?([^"' >]+)\1[^>]*>/g;
+	/<!--[^]*?-->|<script\s+(?:[^>"']|"[^"]*"|'[^']*')*?lang=(["'])?([^"' >]+)\1[^>]*>/g;
 
 export class Parser {
 	/**

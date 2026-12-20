@@ -9,6 +9,39 @@ import { get_name } from '../../nodes.js';
 import { regex_invalid_identifier_chars } from '../../patterns.js';
 
 /**
+ * @param {PropertyDefinition | AssignmentExpression} node
+ * @param {string} name
+ * @param {StateFields} state_fields
+ * @param {Map<string, PropertyDefinition | MethodDefinition | null>} private_ids
+ */
+function check_private_duplicates(node, name, state_fields, private_ids) {
+	if (state_fields.private.has(name)) {
+		e.state_field_duplicate(node, { name: '#' + name });
+	}
+	const declaration = private_ids.get(name);
+	if (
+		node.type === 'AssignmentExpression' &&
+		declaration &&
+		(declaration.type === 'MethodDefinition' || declaration.value)
+	) {
+		e.duplicate_class_field(node, { name: '#' + name });
+	}
+}
+
+/**
+ * @param {PropertyDefinition | AssignmentExpression} node
+ * @param {string} name
+ * @param {StateFields} state_fields
+ * @param {Map<string, string>} fields
+ */
+function check_public_duplicates(node, name, state_fields, fields) {
+	if (state_fields.public.has(name)) e.state_field_duplicate(node, { name });
+	if (node.type === 'AssignmentExpression' && fields.has(name) && fields.get(name) !== 'prop') {
+		e.duplicate_class_field(node, { name });
+	}
+}
+
+/**
  * @param {ClassBody} node
  * @param {Context} context
  */
@@ -59,29 +92,14 @@ export function ClassBody(node, context) {
 
 		const call = /** @type {CallExpression} */ (value);
 		if (key.type === 'PrivateIdentifier') {
-			if (state_fields.private.has(key.name)) {
-				e.state_field_duplicate(node, { name: '#' + key.name });
-			}
-			const declaration = private_ids.get(key.name);
-			if (
-				node.type === 'AssignmentExpression' &&
-				declaration &&
-				(declaration.type === 'MethodDefinition' || declaration.value)
-			) {
-				e.duplicate_class_field(node, { name: '#' + key.name });
-			}
+			check_private_duplicates(node, key.name, state_fields, private_ids);
 			state_fields.private.set(key.name, { node, type: rune, key, value: call });
 			return;
 		}
 
 		const name = node.type === 'PropertyDefinition' && node.computed ? node : get_name(key);
 		if (name === null) return;
-		if (typeof name === 'string') {
-			if (state_fields.public.has(name)) e.state_field_duplicate(node, { name });
-			if (node.type === 'AssignmentExpression' && fields.has(name) && fields.get(name) !== 'prop') {
-				e.duplicate_class_field(node, { name });
-			}
-		}
+		if (typeof name === 'string') check_public_duplicates(node, name, state_fields, fields);
 
 		let id =
 			typeof name === 'string' && name && name !== 'constructor'

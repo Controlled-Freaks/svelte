@@ -1,5 +1,6 @@
 /** @import { AssignmentExpression, CallExpression, ClassBody, PropertyDefinition, Expression, PrivateIdentifier, MethodDefinition } from 'estree' */
 /** @import { StateFields } from '../../types' */
+/** @import { StateCreationRuneName } from '../../../../utils.js' */
 /** @import { Context } from '../types' */
 import * as b from '#compiler/builders';
 import { get_rune } from '../../scope.js';
@@ -7,6 +8,29 @@ import * as e from '../../../errors.js';
 import { is_state_creation_rune } from '../../../../utils.js';
 import { get_name } from '../../nodes.js';
 import { regex_invalid_identifier_chars } from '../../patterns.js';
+
+/**
+ * @param {PropertyDefinition | AssignmentExpression} node
+ * @param {PrivateIdentifier} key
+ * @param {StateCreationRuneName} rune
+ * @param {CallExpression} call
+ * @param {StateFields} state_fields
+ * @param {Map<string, PropertyDefinition | MethodDefinition | null>} private_ids
+ */
+function handle_private(node, key, rune, call, state_fields, private_ids) {
+	if (state_fields.private.has(key.name)) {
+		e.state_field_duplicate(node, { name: '#' + key.name });
+	}
+	const declaration = private_ids.get(key.name);
+	if (
+		node.type === 'AssignmentExpression' &&
+		declaration &&
+		(declaration.type === 'MethodDefinition' || declaration.value)
+	) {
+		e.duplicate_class_field(node, { name: '#' + key.name });
+	}
+	state_fields.private.set(key.name, { node, type: rune, key, value: call });
+}
 
 /**
  * @param {ClassBody} node
@@ -59,18 +83,7 @@ export function ClassBody(node, context) {
 
 		const call = /** @type {CallExpression} */ (value);
 		if (key.type === 'PrivateIdentifier') {
-			if (state_fields.private.has(key.name)) {
-				e.state_field_duplicate(node, { name: '#' + key.name });
-			}
-			const declaration = private_ids.get(key.name);
-			if (
-				node.type === 'AssignmentExpression' &&
-				declaration &&
-				(declaration.type === 'MethodDefinition' || declaration.value)
-			) {
-				e.duplicate_class_field(node, { name: '#' + key.name });
-			}
-			state_fields.private.set(key.name, { node, type: rune, key, value: call });
+			handle_private(node, key, rune, call, state_fields, private_ids);
 			return;
 		}
 

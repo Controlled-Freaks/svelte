@@ -311,6 +311,6 @@ export class Tween {
 	}
 
 	set target(v) {
-		this.set(v);
+		void this.set(v);
 	}
 }

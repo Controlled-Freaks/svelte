@@ -74,7 +74,7 @@ export let current_batch = null;
  * The batch currently being processed (see `#process`)
  * @type {Batch | null}
  */
-export let processing_batch = null;
+let processing_batch = null;
 
 /**
  * @typedef {Object} TeardownContext

@@ -1,3 +1,18 @@
+## action_deprecated
+
+> Actions (`use:`) are deprecated. Use attachments (`{@attach ...}`) instead
+
+[Attachments](@attach) are more flexible and composable than actions. If you're using an existing action, you can convert it to an attachment with [`fromAction`](svelte-attachments#fromAction) from `svelte/attachments`:
+
+```svelte
+<script>
+	+++import { fromAction } from 'svelte/attachments';+++
+</script>
+
+<div ---use:foo--- +++{@attach fromAction(foo)}+++></div>
+<div ---use:bar={value}--- +++{@attach fromAction(bar, () => value)}+++></div>
+```
+
 ## attribute_avoid_is
 
 > The "is" attribute is not supported cross-browser and should be avoided
@@ -34,9 +49,31 @@ Unlike the pending branch of an `{#await ...}` block, a `pending` snippet is onl
 
 > Empty block
 
+## class_directive_deprecated
+
+> `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+
+Since Svelte 5.16, the [`class` attribute](class#Attributes-Objects-and-arrays) accepts objects and arrays. Use an object to toggle one or more classes:
+
+```svelte
+<div ---class:active class:disabled={!enabled}--- +++class={{ active, disabled: !enabled }}+++>...</div>
+```
+
+If the element already has a `class` attribute, use an array to combine it with the conditional classes:
+
+```svelte
+<div ---class="card" class:selected--- +++class={['card', { selected }]}+++>...</div>
+```
+
 ## component_name_lowercase
 
 > `<%name%>` will be treated as an HTML element unless it begins with a capital letter
+
+## const_tag_deprecated
+
+> `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+
+See [declaration tags](declaration-tags) for more info.
 
 ## element_implicitly_closed
 

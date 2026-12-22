@@ -1,5 +1,5 @@
 import { proxy } from './proxy';
-import { assert, test } from 'vitest';
+import { assert, expect, test } from 'vitest';
 import { disable_async_mode_flag, enable_async_mode_flag } from '../flags';
 import { fork } from './reactivity/batch';
 import { tag_proxy } from './dev/tracing';
@@ -215,18 +215,18 @@ test('array length ignores keys that are not array indices', () => {
 		plain[key as any] = 'x';
 		state[key as any] = 'x';
 
-		assert.equal(plain.length, 0, key);
-		assert.equal(state.length, 0, key);
-		assert.deepEqual(state, plain, key);
+		expect(plain.length, key).toBe(0);
+		expect(state.length, key).toBe(0);
+		expect(state, key).toEqual(plain);
 	}
 
 	// canonical indices, including the highest valid one, still extend the length
 	const state: any[] = proxy([]);
 	state['3'] = 'x';
-	assert.equal(state.length, 4);
+	expect(state.length).toBe(4);
 
 	state['4294967294'] = 'x';
-	assert.equal(state.length, 4294967295);
+	expect(state.length).toBe(4294967295);
 });
 
 test('deleting or truncating an accessor does not invoke its getter', () => {

@@ -287,8 +287,8 @@ export function check_element(node, context) {
 		}
 	}
 
-	const role_static_value = /** @type {string} */ (get_effective_role(get_static_text_value(role)));
-	const role_kind = roles.get(role_static_value)?.kind;
+	const role_static_value = get_effective_role(get_static_text_value(role));
+	const role_kind = role_static_value === null ? undefined : roles.get(role_static_value)?.kind;
 
 	// click-events-have-key-events
 	if (handlers.has('click')) {
@@ -352,7 +352,7 @@ export function check_element(node, context) {
 		!has_spread &&
 		!has_contenteditable_attr &&
 		!is_hidden_from_screen_reader(node.name, attribute_map) &&
-		!presentation_roles.has(role_static_value) &&
+		!(role_static_value !== null && presentation_roles.has(role_static_value)) &&
 		((!is_interactive && role_kind === 'non-interactive') || (is_non_interactive && !role))
 	) {
 		const has_interactive_handlers = [...handlers].some((handler) =>
